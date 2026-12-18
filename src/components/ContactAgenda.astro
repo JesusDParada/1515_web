@@ -1,0 +1,498 @@
+---
+/**
+ * Sección 06 — Agenda tu Proyecto y pie de página minimalista.
+ * Fondo full-bleed con panel traslúcido flotante optimizado sin desborde en móvil.
+ */
+import type { CompanyProfile } from '@domain/models/CompanyProfile';
+import type { RenderAsset } from '@domain/models/RenderAsset';
+import type { ServiceItem } from '@domain/models/ServiceItem';
+import BrandLogo from './BrandLogo.astro';
+
+interface Props {
+  profile: CompanyProfile;
+  services: readonly ServiceItem[];
+  backdropRenders: readonly RenderAsset[];
+}
+
+const { profile, services, backdropRenders } = Astro.props;
+const primaryBg = backdropRenders[0];
+const secondaryBg = backdropRenders[1] ?? backdropRenders[0];
+---
+
+<section id="contacto" class="contact-stage section-seam-top">
+  <!-- Fondo arquitectónico full-bleed -->
+  <div class="contact-stage__canvas" aria-hidden="true">
+    <div class="contact-stage__pane">
+      <img
+        src={primaryBg.fullUrl}
+        alt={primaryBg.alt}
+        class="ambient-drift"
+        style={`object-position: ${primaryBg.objectPosition};`}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="contact-stage__pane contact-stage__pane--right">
+      <img
+        src={secondaryBg.fullUrl}
+        alt={secondaryBg.alt}
+        class="ambient-drift"
+        style={`object-position: ${secondaryBg.objectPosition}; animation-delay: -9s;`}
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+    <div class="contact-stage__scrim"></div>
+  </div>
+
+  <!-- Contenido y formulario traslúcido -->
+  <div class="contact-stage__inner">
+    <div class="contact-stage__grid">
+      <div class="contact-stage__copy" data-reveal>
+        <span class="eyebrow-tag">
+          <span class="eyebrow-number">06</span>
+          <span>Contacto</span>
+        </span>
+
+        <h2 class="display-heading contact-stage__title">
+          {profile.closingHeadline}
+        </h2>
+
+        <p class="contact-stage__lead">{profile.agendaCallout}</p>
+
+        <!-- Canales oficiales directos -->
+        <div class="contact-channels">
+          <a
+            href={profile.buildWhatsAppUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="contact-channel"
+          >
+            <span class="contact-channel__label">WhatsApp</span>
+            <span class="contact-channel__value">{profile.contact.phoneDisplay}</span>
+          </a>
+
+          <a href={profile.buildMailtoUrl()} class="contact-channel">
+            <span class="contact-channel__label">Email</span>
+            <span class="contact-channel__value">{profile.contact.email}</span>
+          </a>
+
+          <a
+            href={profile.buildMapsUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="contact-channel"
+          >
+            <span class="contact-channel__label">Ubicación</span>
+            <span class="contact-channel__value">
+              {profile.contact.address} · {profile.contact.city}
+            </span>
+          </a>
+
+          <a
+            href={profile.contact.websiteUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="contact-channel"
+          >
+            <span class="contact-channel__label">Web</span>
+            <span class="contact-channel__value">{profile.contact.websiteDisplay}</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Formulario flotante compacto -->
+      <form
+        class="agenda-form"
+        data-contact-form
+        data-phone={profile.contact.phoneRaw}
+        data-email={profile.contact.email}
+        data-reveal
+        data-reveal-delay="1"
+        novalidate
+      >
+        <div class="agenda-form__head">
+          <h3 class="display-heading agenda-form__title">Agenda tu diagnóstico</h3>
+        </div>
+
+        <div class="agenda-form__fields">
+          <label class="agenda-field">
+            <span class="agenda-field__label">Nombre o empresa</span>
+            <input
+              type="text"
+              name="name"
+              required
+              placeholder="Ej. Laura Gómez"
+              autocomplete="name"
+            />
+          </label>
+
+          <div class="agenda-form__row">
+            <label class="agenda-field">
+              <span class="agenda-field__label">Proyecto</span>
+              <select name="projectType">
+                <option value="Proyecto Comercial / Retail">Comercial / Retail</option>
+                <option value="Proyecto Residencial">Residencial</option>
+                <option value="Remodelación Integral">Remodelación</option>
+                <option value="Bodega / Arquitectura Industrial">Industrial</option>
+              </select>
+            </label>
+
+            <label class="agenda-field">
+              <span class="agenda-field__label">Servicio</span>
+              <select name="service">
+                {services.map((service) => <option value={service.title}>{service.title}</option>)}
+              </select>
+            </label>
+          </div>
+
+          <label class="agenda-field">
+            <span class="agenda-field__label">Tu espacio o idea</span>
+            <textarea
+              name="message"
+              rows="2"
+              placeholder="Área aproximada o detalles clave..."
+            ></textarea>
+          </label>
+        </div>
+
+        <p class="agenda-form__feedback" data-form-feedback role="status" aria-live="polite"></p>
+
+        <div class="agenda-form__actions">
+          <button type="submit" class="btn-float btn-float--primary" data-submit-channel="whatsapp">
+            <span>Agendar por WhatsApp</span>
+            <svg class="icon-shift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <button type="button" class="btn-float btn-float--glass" data-submit-email>
+            <span>Enviar correo</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Pie de página minimalista -->
+    <footer class="site-footer">
+      <div class="site-footer__brand">
+        <BrandLogo variant="horizontal" size="sm" />
+      </div>
+
+      <div class="site-footer__right">
+        <a href="#inicio" class="btn-float btn-float--glass site-footer__top-btn">
+          <span>Volver arriba</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 19V5M5 12l7-7 7 7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+        <span class="site-footer__copy">© 2026 1515 Arquitectura &amp; Construcción</span>
+      </div>
+    </footer>
+  </div>
+</section>
+
+<style>
+  .contact-stage {
+    position: relative;
+    width: 100%;
+    min-height: 90svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    background: var(--surface-obsidian);
+  }
+
+  .contact-stage__canvas {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    z-index: var(--z-base);
+  }
+
+  .contact-stage__pane {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .contact-stage__pane img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.54) saturate(0.92);
+  }
+
+  .contact-stage__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(7, 7, 9, 0.72) 0%,
+        rgba(7, 7, 9, 0.58) 50%,
+        rgba(7, 7, 9, 0.94) 100%
+      ),
+      radial-gradient(circle at 80% 30%, rgba(236, 42, 144, 0.16) 0%, transparent 52%);
+  }
+
+  .contact-stage__inner {
+    position: relative;
+    z-index: var(--z-overlay);
+    width: 100%;
+    max-width: 100%;
+    padding: clamp(4.5rem, 8vw, 7.5rem) var(--gutter) 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(3rem, 6vw, 5rem);
+  }
+
+  .contact-stage__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+  }
+
+  .contact-stage__copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .contact-stage__title {
+    font-size: clamp(2.25rem, 5.4vw, 4.9rem);
+    overflow-wrap: break-word;
+  }
+
+  .contact-stage__lead {
+    max-width: 30rem;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--ink-secondary);
+  }
+
+  .contact-channels {
+    margin-top: 0.5rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .contact-channel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+    padding: 0.95rem 1.1rem;
+    border-radius: var(--radius-soft);
+    background: rgba(10, 11, 16, 0.44);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition:
+      background-color 0.35s ease,
+      transform 0.4s var(--ease-expo);
+  }
+
+  .contact-channel:hover {
+    background: rgba(236, 42, 144, 0.18);
+    transform: translateY(-2px);
+  }
+
+  .contact-channel__label {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--brand-magenta-bright);
+  }
+
+  .contact-channel__value {
+    font-size: 0.86rem;
+    font-weight: 500;
+    color: var(--ink-primary);
+    overflow-wrap: anywhere;
+  }
+
+  /* Formulario flotante traslúcido */
+  .agenda-form {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: clamp(1.35rem, 3vw, 2.25rem);
+    border-radius: 1.5rem;
+    background: rgba(10, 11, 16, 0.56);
+    backdrop-filter: blur(26px) saturate(145%);
+    -webkit-backdrop-filter: blur(26px) saturate(145%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 30px 70px -24px rgba(0, 0, 0, 0.75);
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+  }
+
+  .agenda-form__title {
+    font-size: clamp(1.65rem, 2.8vw, 2.35rem);
+  }
+
+  .agenda-form__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+
+  .agenda-form__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .agenda-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.38rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .agenda-field__label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--ink-secondary);
+  }
+
+  .agenda-field input,
+  .agenda-field select,
+  .agenda-field textarea {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0.82rem 0.95rem;
+    border: 0;
+    border-radius: 0.85rem;
+    background: rgba(255, 255, 255, 0.09);
+    color: var(--ink-primary);
+    font: inherit;
+    font-size: 0.9rem;
+    transition:
+      background-color 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+
+  .agenda-field select {
+    text-overflow: ellipsis;
+  }
+
+  .agenda-field select option {
+    background: #111218;
+    color: #ffffff;
+  }
+
+  .agenda-field input::placeholder,
+  .agenda-field textarea::placeholder {
+    color: var(--ink-subtle);
+  }
+
+  .agenda-field input:focus,
+  .agenda-field select:focus,
+  .agenda-field textarea:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 0 0 1.5px var(--brand-magenta);
+  }
+
+  .agenda-field textarea {
+    resize: vertical;
+    min-height: 4.5rem;
+  }
+
+  .agenda-form__feedback {
+    min-height: 1.1rem;
+    font-size: 0.84rem;
+    color: var(--brand-magenta-bright);
+  }
+
+  .agenda-form__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  /* Footer minimalista */
+  .site-footer {
+    padding-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  .site-footer__brand {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .site-footer__right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .site-footer__top-btn {
+    padding: 0.6rem 1.1rem;
+    font-size: 0.8rem;
+  }
+
+  .site-footer__copy {
+    font-size: 0.76rem;
+    color: var(--ink-subtle);
+  }
+
+  @media (max-width: 980px) {
+    .contact-stage {
+      min-height: auto;
+    }
+
+    .contact-stage__canvas {
+      grid-template-columns: 1fr;
+    }
+
+    .contact-stage__pane--right {
+      display: none;
+    }
+
+    .contact-stage__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .contact-channels,
+    .agenda-form__row {
+      grid-template-columns: 1fr;
+    }
+
+    .agenda-form__actions .btn-float {
+      width: 100%;
+    }
+
+    .site-footer {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

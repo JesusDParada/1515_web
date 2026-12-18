@@ -1,0 +1,326 @@
+---
+/**
+ * Barra de navegación flotante sin bordes, suspendida directamente sobre los renders.
+ * Transiciona fluidamente hacia un velo traslúcido al descender por la página.
+ */
+import type { CompanyProfile } from '@domain/models/CompanyProfile';
+import BrandLogo from './BrandLogo.astro';
+
+interface Props {
+  profile: CompanyProfile;
+}
+
+const { profile } = Astro.props;
+
+const navLinks = [
+  { href: '#proyectos', label: 'Proyectos' },
+  { href: '#estudio', label: 'Quiénes somos' },
+  { href: '#servicios', label: 'Servicios' },
+  { href: '#proceso', label: 'Proceso' },
+  { href: '#contacto', label: 'Contacto' },
+];
+---
+
+<header class="site-nav" data-site-nav>
+  <div class="site-nav__inner">
+    <a href="#inicio" class="site-nav__brand" aria-label="Ir al inicio de 1515 Arquitectura">
+      <BrandLogo variant="horizontal" size="sm" />
+    </a>
+
+    <nav class="site-nav__pill" aria-label="Navegación principal">
+      {
+        navLinks.map((item) => (
+          <a href={item.href} class="site-nav__link">
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="site-nav__actions">
+      <button
+        type="button"
+        class="btn-float btn-float--glass site-nav__gallery-btn"
+        data-open-cinema="all"
+      >
+        <span>Más imágenes</span>
+      </button>
+
+      <a
+        href={profile.buildWhatsAppUrl()}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-float btn-float--primary site-nav__cta"
+      >
+        <span>Agenda tu diagnóstico</span>
+        <svg class="icon-shift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+
+      <button
+        type="button"
+        class="btn-float btn-float--icon site-nav__burger"
+        aria-label="Abrir menú de navegación"
+        aria-expanded="false"
+        data-mobile-menu-toggle
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 7h16M4 17h16" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Menú móvil inmersivo sin bordes -->
+<div class="mobile-drawer" data-mobile-drawer aria-hidden="true">
+  <div class="mobile-drawer__backdrop" data-mobile-menu-close></div>
+  <div class="mobile-drawer__panel">
+    <div class="mobile-drawer__top">
+      <BrandLogo variant="horizontal" size="sm" />
+      <button
+        type="button"
+        class="btn-float btn-float--icon"
+        aria-label="Cerrar menú"
+        data-mobile-menu-close
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+
+    <nav class="mobile-drawer__links" aria-label="Menú móvil">
+      {
+        navLinks.map((item, idx) => (
+          <a href={item.href} class="mobile-drawer__link" data-mobile-menu-close>
+            <span class="mobile-drawer__num">0{idx + 1}</span>
+            <span>{item.label}</span>
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="mobile-drawer__footer">
+      <button
+        type="button"
+        class="btn-float btn-float--glass"
+        data-open-cinema="all"
+        data-mobile-menu-close
+      >
+        <span>Mira más imágenes de proyectos recientes</span>
+      </button>
+      <a
+        href={profile.buildWhatsAppUrl()}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn-float btn-float--primary"
+      >
+        <span>WhatsApp · {profile.contact.phoneDisplay}</span>
+      </a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .site-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: var(--z-nav);
+    padding: 1.15rem var(--gutter);
+    transition:
+      background-color 0.55s var(--ease-expo),
+      padding 0.45s var(--ease-expo),
+      backdrop-filter 0.55s var(--ease-expo);
+  }
+
+  .site-nav.is-scrolled {
+    padding-block: 0.75rem;
+    background: linear-gradient(180deg, rgba(7, 7, 9, 0.78) 0%, rgba(7, 7, 9, 0.42) 100%);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+  }
+
+  .site-nav__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    min-width: 0;
+  }
+
+  .site-nav__brand {
+    min-width: 0;
+    flex-shrink: 1;
+    transition: opacity 0.3s ease;
+  }
+
+  .site-nav__brand:hover {
+    opacity: 0.88;
+  }
+
+  .site-nav__pill {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.38rem;
+    border-radius: var(--radius-pill);
+    background: rgba(10, 11, 16, 0.36);
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .site-nav__link {
+    padding: 0.58rem 1.05rem;
+    border-radius: var(--radius-pill);
+    font-size: 0.84rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    color: var(--ink-secondary);
+    transition:
+      background-color 0.3s var(--ease-smooth),
+      color 0.3s var(--ease-smooth);
+  }
+
+  .site-nav__link:hover,
+  .site-nav__link.is-active {
+    background: rgba(255, 255, 255, 0.14);
+    color: var(--ink-primary);
+  }
+
+  .site-nav__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .site-nav__gallery-btn,
+  .site-nav__cta {
+    padding: 0.72rem 1.35rem;
+    font-size: 0.84rem;
+  }
+
+  .site-nav__burger {
+    display: none;
+  }
+
+  /* Drawer móvil */
+  .mobile-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-nav) + 10);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.45s var(--ease-expo);
+  }
+
+  .mobile-drawer.is-open {
+    pointer-events: auto;
+    opacity: 1;
+  }
+
+  .mobile-drawer__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 5, 8, 0.72);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+  }
+
+  .mobile-drawer__panel {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    padding: 1.5rem var(--gutter) 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transform: translateY(-16px);
+    transition: transform 0.5s var(--ease-expo);
+  }
+
+  .mobile-drawer.is-open .mobile-drawer__panel {
+    transform: translateY(0);
+  }
+
+  .mobile-drawer__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mobile-drawer__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .mobile-drawer__link {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 8vw, 3.2rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--ink-primary);
+    transition:
+      color 0.3s ease,
+      transform 0.35s var(--ease-expo);
+  }
+
+  .mobile-drawer__link:hover {
+    color: var(--brand-magenta);
+    transform: translateX(8px);
+  }
+
+  .mobile-drawer__num {
+    font-size: 1rem;
+    color: var(--brand-magenta);
+    letter-spacing: 0.14em;
+  }
+
+  .mobile-drawer__footer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  @media (max-width: 1080px) {
+    .site-nav__pill,
+    .site-nav__gallery-btn {
+      display: none;
+    }
+
+    .site-nav__burger {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 620px) {
+    .site-nav {
+      padding: 0.85rem var(--gutter);
+    }
+
+    .site-nav__inner {
+      gap: 0.65rem;
+    }
+
+    .site-nav__cta {
+      display: none;
+    }
+
+    .mobile-drawer__panel {
+      padding: 1rem var(--gutter) 1.75rem;
+    }
+
+    .mobile-drawer__link {
+      font-size: clamp(1.85rem, 8.5vw, 2.6rem);
+    }
+  }
+</style>

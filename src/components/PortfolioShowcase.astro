@@ -1,0 +1,410 @@
+---
+/**
+ * Sección 04 — Portafolio Interactivo Full-Bleed (Muro Arquitectónico Expansivo).
+ * Organiza los 8 proyectos en filas edge-to-edge sin bordes (2 filas de 4 paneles en escritorio,
+ * 2 columnas en tablet y 1 columna inmersiva en móvil). Al pasar el cursor o seleccionar un
+ * proyecto se expande suavemente y rota entre sus renders con cross-fade continuo.
+ */
+import type { Project } from '@domain/models/Project';
+
+interface Props {
+  projects: readonly Project[];
+}
+
+const { projects } = Astro.props;
+
+// Dividimos el catálogo en filas limpias de 4 proyectos para escalar sin comprimir columnas
+const projectRows: Project[][] = [];
+for (let i = 0; i < projects.length; i += 4) {
+  projectRows.push([...projects.slice(i, i + 4)]);
+}
+---
+
+<section id="proyectos" class="portfolio-ribbon" data-portfolio-ribbon>
+  <!-- Encabezado editorial compacto -->
+  <div class="portfolio-ribbon__header">
+    <div class="portfolio-ribbon__heading" data-reveal>
+      <span class="eyebrow-tag">
+        <span class="eyebrow-number">04</span>
+        <span>Proyectos</span>
+      </span>
+      <h2 class="display-heading portfolio-ribbon__title">
+        Proyectos destacados
+      </h2>
+    </div>
+
+    <div class="portfolio-ribbon__top-actions" data-reveal data-reveal-delay="1">
+      <button type="button" class="btn-float btn-float--glass" data-open-cinema="all">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span>Mira más imágenes de proyectos recientes</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Filas edge-to-edge sin bordes ni márgenes -->
+  <div class="portfolio-ribbon__wall">
+    {
+      projectRows.map((row, rowIndex) => (
+        <div class="portfolio-ribbon__strip" data-ribbon-row={rowIndex}>
+          {row.map((project, colIndex) => {
+            const cover = project.getCoverRender();
+            const isDefaultExpanded = colIndex === 0;
+            return (
+              <article
+                class={`ribbon-slide ${isDefaultExpanded ? 'is-expanded' : ''}`}
+                data-ribbon-slide={project.slug}
+                data-ribbon-row-index={rowIndex}
+                style={`--project-accent: ${project.accentColor};`}
+              >
+                <!-- Capas dobles para cross-fade fluido entre renders del proyecto -->
+                <div class="ribbon-slide__media" aria-hidden="true">
+                  <div class="render-layer is-active" data-slide-layer="a">
+                    <img
+                      src={cover.fullUrl}
+                      alt={cover.alt}
+                      style={`object-position: ${cover.objectPosition};`}
+                      loading="eager"
+                      decoding="async"
+                    />
+                  </div>
+                  <div class="render-layer" data-slide-layer="b">
+                    <img
+                      src={cover.fullUrl}
+                      alt=""
+                      style={`object-position: ${cover.objectPosition};`}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <div class="ribbon-slide__scrim"></div>
+                </div>
+
+                <!-- Contenido mínimo flotante sobre la arquitectura -->
+                <div class="ribbon-slide__body">
+                  <div class="ribbon-slide__top">
+                    <span class="ribbon-slide__index">{project.indexLabel}</span>
+                    <span class="ribbon-slide__badge">
+                      <span data-slide-zone>{cover.zone}</span>
+                    </span>
+                  </div>
+
+                  <div class="ribbon-slide__bottom">
+                    <span class="ribbon-slide__category">{project.category}</span>
+                    <h3 class="display-heading ribbon-slide__name">{project.name}</h3>
+
+                    <div class="ribbon-slide__details">
+                      <p class="ribbon-slide__tagline">{project.tagline}</p>
+
+                      <div class="ribbon-slide__actions">
+                        <button
+                          type="button"
+                          class="btn-float btn-float--primary ribbon-slide__cta"
+                          data-open-cinema={project.slug}
+                        >
+                          <span>Mira más aquí</span>
+                          <svg class="icon-shift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+                          </svg>
+                        </button>
+
+                        <button
+                          type="button"
+                          class="btn-float btn-float--icon ribbon-slide__cycle"
+                          data-ribbon-cycle={project.slug}
+                          aria-label={`Siguiente vista de ${project.name}`}
+                          title="Siguiente vista"
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6" stroke-linecap="round" stroke-linejoin="round" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .portfolio-ribbon {
+    position: relative;
+    width: 100%;
+    background: var(--surface-obsidian);
+    overflow: hidden;
+  }
+
+  .portfolio-ribbon__header {
+    position: relative;
+    z-index: var(--z-controls);
+    padding: clamp(3.5rem, 6vw, 5.25rem) var(--gutter) clamp(1.75rem, 3vw, 2.5rem);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem;
+    background: var(--surface-obsidian);
+  }
+
+  .portfolio-ribbon__heading {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  .portfolio-ribbon__title {
+    font-size: clamp(2rem, 4.2vw, 3.6rem);
+  }
+
+  .portfolio-ribbon__top-actions {
+    max-width: 100%;
+  }
+
+  .portfolio-ribbon__wall {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 0;
+  }
+
+  .portfolio-ribbon__strip {
+    display: flex;
+    width: 100%;
+    min-height: 62svh;
+  }
+
+  .ribbon-slide {
+    position: relative;
+    flex: 1 1 0%;
+    min-width: 0;
+    min-height: 62svh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    cursor: pointer;
+    transition: flex-grow 0.85s var(--ease-expo);
+  }
+
+  .ribbon-slide.is-expanded {
+    flex-grow: 1.75;
+  }
+
+  .ribbon-slide__media {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .ribbon-slide__media .render-layer img {
+    transition:
+      transform 1.3s var(--ease-expo),
+      filter 0.75s ease;
+    filter: brightness(0.76) saturate(0.95);
+  }
+
+  .ribbon-slide.is-expanded .ribbon-slide__media .render-layer.is-active img {
+    transform: scale(1.06);
+    filter: brightness(0.96) saturate(1.05);
+  }
+
+  .ribbon-slide__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: linear-gradient(
+      180deg,
+      rgba(7, 7, 9, 0.34) 0%,
+      rgba(7, 7, 9, 0.06) 42%,
+      rgba(7, 7, 9, 0.56) 74%,
+      rgba(7, 7, 9, 0.92) 100%
+    );
+  }
+
+  .ribbon-slide__body {
+    position: relative;
+    z-index: var(--z-overlay);
+    flex: 1;
+    min-width: 0;
+    padding: clamp(1.35rem, 2.2vw, 2.15rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .ribbon-slide__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .ribbon-slide__index {
+    font-family: var(--font-display);
+    font-size: clamp(1.65rem, 2.4vw, 2.45rem);
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.45);
+    transition: color 0.35s ease;
+  }
+
+  .ribbon-slide.is-expanded .ribbon-slide__index {
+    color: var(--brand-magenta);
+  }
+
+  .ribbon-slide__badge {
+    padding: 0.36rem 0.78rem;
+    border-radius: var(--radius-pill);
+    background: rgba(8, 9, 14, 0.52);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-secondary);
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.4s var(--ease-expo),
+      transform 0.4s var(--ease-expo);
+  }
+
+  .ribbon-slide.is-expanded .ribbon-slide__badge {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .ribbon-slide__bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    max-width: 28rem;
+    min-width: 0;
+  }
+
+  .ribbon-slide__category {
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--brand-magenta-bright);
+  }
+
+  .ribbon-slide__name {
+    font-size: clamp(1.5rem, 2.15vw, 2.35rem);
+    text-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+    transition: font-size 0.45s var(--ease-expo);
+    overflow-wrap: break-word;
+  }
+
+  .ribbon-slide.is-expanded .ribbon-slide__name {
+    font-size: clamp(1.9rem, 2.9vw, 2.85rem);
+  }
+
+  .ribbon-slide__details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transform: translateY(12px);
+    transition:
+      max-height 0.7s var(--ease-expo),
+      opacity 0.5s var(--ease-expo) 0.06s,
+      transform 0.6s var(--ease-expo) 0.06s,
+      margin-top 0.5s var(--ease-expo);
+  }
+
+  .ribbon-slide.is-expanded .ribbon-slide__details {
+    max-height: 12rem;
+    opacity: 1;
+    transform: translateY(0);
+    margin-top: 0.35rem;
+  }
+
+  .ribbon-slide__tagline {
+    font-size: 0.88rem;
+    line-height: 1.48;
+    color: var(--ink-secondary);
+  }
+
+  .ribbon-slide__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .ribbon-slide__cta {
+    padding: 0.72rem 1.25rem;
+    font-size: 0.82rem;
+  }
+
+  .ribbon-slide__cycle {
+    width: 2.65rem;
+    height: 2.65rem;
+  }
+
+  @media (max-width: 1080px) {
+    .portfolio-ribbon__strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      min-height: auto;
+    }
+
+    .ribbon-slide,
+    .ribbon-slide.is-expanded {
+      flex: none;
+      min-height: 54svh;
+    }
+
+    .ribbon-slide__badge,
+    .ribbon-slide__details {
+      opacity: 1;
+      max-height: 14rem;
+      transform: none;
+      margin-top: 0.35rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .portfolio-ribbon__header {
+      padding: 3.25rem var(--gutter) 1.5rem;
+    }
+
+    .portfolio-ribbon__top-actions {
+      width: 100%;
+    }
+
+    .portfolio-ribbon__top-actions .btn-float {
+      width: 100%;
+    }
+
+    .portfolio-ribbon__strip {
+      grid-template-columns: 1fr;
+    }
+
+    .ribbon-slide,
+    .ribbon-slide.is-expanded {
+      min-height: 60svh;
+    }
+
+    .ribbon-slide__body {
+      padding: 1.35rem var(--gutter) 1.65rem;
+    }
+
+    .ribbon-slide__name,
+    .ribbon-slide.is-expanded .ribbon-slide__name {
+      font-size: clamp(1.85rem, 8vw, 2.4rem);
+    }
+  }
+</style>

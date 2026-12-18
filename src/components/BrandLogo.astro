@@ -1,0 +1,178 @@
+---
+/**
+ * Emblema vectorial oficial de 1515 Quince Quince Arquitectura & Construcción,
+ * trazado con exactitud geométrica a partir del logotipo original de la marca:
+ * bloque magenta izquierdo (#ED2A90), unión continua del primer 5 blanco con el
+ * segundo 1 magenta, arcos circulares puros y tipografía geométrica.
+ */
+interface Props {
+  variant?: 'horizontal' | 'stacked' | 'mark';
+  size?: 'sm' | 'md' | 'lg';
+}
+
+const { variant = 'horizontal', size = 'md' } = Astro.props;
+---
+
+<span
+  class={`brand-logo brand-logo--${variant} brand-logo--${size}`}
+  aria-label="1515 Quince Quince Arquitectura y Construcción"
+>
+  <svg
+    class="brand-logo__mark"
+    viewBox="0 0 370 246"
+    fill="none"
+    xmlns="http://www.w3.org/2000/svg"
+    aria-hidden="true"
+  >
+    <!-- Bloque magenta oficial izquierdo -->
+    <rect x="2" y="2" width="175" height="242" fill="#ED2A90" />
+
+    <!-- Primer "1" blanco con bandera superior horizontal -->
+    <path
+      d="M 23 54 H 36.5 V 200"
+      stroke="#FFFFFF"
+      stroke-width="6.4"
+      stroke-linecap="butt"
+      stroke-linejoin="miter"
+    />
+
+    <!-- Primer "5" blanco unido exactamente al borde derecho del bloque magenta -->
+    <path
+      d="M 177 54 H 69 V 104 H 109.5 A 48.5 48.5 0 1 1 61 152.5"
+      stroke="#FFFFFF"
+      stroke-width="6.4"
+      stroke-linecap="butt"
+      stroke-linejoin="miter"
+    />
+
+    <!-- Segundo "1" en magenta continuando la barra horizontal desde el borde del bloque -->
+    <path
+      d="M 177 54 H 218 V 200"
+      stroke="#ED2A90"
+      stroke-width="6.4"
+      stroke-linecap="butt"
+      stroke-linejoin="miter"
+    />
+
+    <!-- Segundo "5" en magenta con arco circular idéntico -->
+    <path
+      d="M 327 54 H 249 V 104 H 290 A 48.5 48.5 0 1 1 241.5 152.5"
+      stroke="#ED2A90"
+      stroke-width="6.4"
+      stroke-linecap="butt"
+      stroke-linejoin="miter"
+    />
+
+    <!-- Marca registrada ® -->
+    <circle cx="353" cy="28" r="11" stroke="#ED2A90" stroke-width="2.2" />
+    <text
+      x="353"
+      y="32.2"
+      text-anchor="middle"
+      fill="#ED2A90"
+      font-family="Plus Jakarta Sans, sans-serif"
+      font-size="12.5"
+      font-weight="700"
+    >
+      R
+    </text>
+  </svg>
+
+  {
+    variant !== 'mark' && (
+      <span class="brand-logo__text">
+        <span class="brand-logo__title">QUINCE QUINCE</span>
+        <span class="brand-logo__sub">ARQUITECTURA &amp; CONSTRUCCIÓN</span>
+      </span>
+    )
+  }
+</span>
+
+<style>
+  .brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    line-height: 1;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .brand-logo--stacked {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+  }
+
+  .brand-logo__mark {
+    display: block;
+    flex-shrink: 0;
+    height: auto;
+  }
+
+  .brand-logo--sm .brand-logo__mark {
+    width: 4.15rem;
+  }
+
+  .brand-logo--md .brand-logo__mark {
+    width: 4.85rem;
+  }
+
+  .brand-logo--lg .brand-logo__mark {
+    width: 6.2rem;
+  }
+
+  .brand-logo__text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.24rem;
+    min-width: 0;
+  }
+
+  .brand-logo__title {
+    font-family: var(--font-sans);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--ink-primary);
+  }
+
+  .brand-logo--md .brand-logo__title {
+    font-size: 1.18rem;
+  }
+
+  .brand-logo--lg .brand-logo__title {
+    font-size: 1.42rem;
+  }
+
+  .brand-logo__sub {
+    font-family: var(--font-sans);
+    font-size: 0.58rem;
+    font-weight: 500;
+    letter-spacing: 0.19em;
+    color: var(--ink-secondary);
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 480px) {
+    .brand-logo {
+      gap: 0.58rem;
+    }
+
+    .brand-logo--sm .brand-logo__mark,
+    .brand-logo--md .brand-logo__mark {
+      width: 3.1rem;
+    }
+
+    .brand-logo__title,
+    .brand-logo--md .brand-logo__title {
+      font-size: 0.84rem;
+      letter-spacing: 0.09em;
+    }
+
+    .brand-logo__sub {
+      font-size: 0.47rem;
+      letter-spacing: 0.1em;
+    }
+  }
+</style>

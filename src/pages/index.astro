@@ -1,0 +1,77 @@
+---
+/**
+ * Página principal (Composition Root de Astro) de 1515 Arquitectura & Construcción.
+ * Ensambla repositorios de dominio, secciones visuales full-bleed y entrega los DTOs
+ * tipados a los controladores OOP del navegador.
+ */
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Navbar from '@components/Navbar.astro';
+import HeroStage from '@components/HeroStage.astro';
+import PortfolioShowcase from '@components/PortfolioShowcase.astro';
+import StudioIdentity from '@components/StudioIdentity.astro';
+import ServicesBackdrop from '@components/ServicesBackdrop.astro';
+import ProcessFlow from '@components/ProcessFlow.astro';
+import ContactAgenda from '@components/ContactAgenda.astro';
+import CinemaLightbox from '@components/CinemaLightbox.astro';
+import { CompanyRepository } from '@repositories/CompanyRepository';
+import { ProjectRepository } from '@repositories/ProjectRepository';
+
+const projectRepo = ProjectRepository.getInstance();
+const companyRepo = CompanyRepository.getInstance();
+
+const profile = companyRepo.getProfile();
+const projects = projectRepo.findAll();
+const services = companyRepo.getServices();
+const processStages = companyRepo.getProcessStages();
+
+const studioAmbientRenders = [
+  projectRepo.findRenderBySlug('brune-09'),
+  projectRepo.findRenderBySlug('quo-01'),
+];
+
+const contactBackdropRenders = [
+  projectRepo.findRenderBySlug('essen-05'),
+  projectRepo.findRenderBySlug('brune-24'),
+];
+
+const bootstrapPayload = {
+  projects: projectRepo.toClientDTOs(),
+  services: services.map((service) => service.toClientDTO()),
+  whatsappPhone: profile.contact.phoneRaw,
+  email: profile.contact.email,
+};
+---
+
+<BaseLayout
+  title={`${profile.fullName} — ${profile.mainSlogan}`}
+  description={`${profile.introSummary} Más de 8 años de experiencia en diseño arquitectónico, interiorismo y obra civil.`}
+>
+  <Navbar profile={profile} />
+
+  <main>
+    <HeroStage profile={profile} projects={projects} />
+    <PortfolioShowcase projects={projects} />
+    <StudioIdentity profile={profile} ambientRenders={studioAmbientRenders} />
+    <ServicesBackdrop profile={profile} services={services} />
+    <ProcessFlow profile={profile} stages={processStages} />
+    <ContactAgenda
+      profile={profile}
+      services={services}
+      backdropRenders={contactBackdropRenders}
+    />
+  </main>
+
+  <CinemaLightbox projects={projects} />
+
+  <!-- Payload serializado seguro para los controladores OOP del cliente -->
+  <script
+    id="app-bootstrap-data"
+    type="application/json"
+    set:html={JSON.stringify(bootstrapPayload)}
+  />
+
+  <script>
+    import { LandingApp } from '@client/AppBootstrap';
+    LandingApp.bootstrap();
+  </script>
+</BaseLayout>

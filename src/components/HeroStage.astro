@@ -1,0 +1,512 @@
+---
+/**
+ * Escenario Hero Full-Bleed sin bordes.
+ * Muestra un tríptico arquitectónico continuo (3 paneles en escritorio con foco central amplio,
+ * 1 panel inmersivo en móvil) que ejecuta transiciones fluidas escalonadas entre los 8 proyectos
+ * con botones y selector flotando directamente sobre las imágenes.
+ */
+import type { CompanyProfile } from '@domain/models/CompanyProfile';
+import type { Project } from '@domain/models/Project';
+
+interface Props {
+  profile: CompanyProfile;
+  projects: readonly Project[];
+}
+
+const { profile, projects } = Astro.props;
+const initialProject = projects[0];
+const initialTriptych = initialProject.getTriptychRenders();
+---
+
+<section
+  id="inicio"
+  class="hero-stage section-seam-bottom"
+  data-hero-stage
+  aria-label="Portada interactiva de proyectos 1515 Arquitectura"
+>
+  <!-- Lienzo full-bleed 100vw × 100svh de 3 paneles sin bordes ni separaciones -->
+  <div class="hero-stage__canvas" aria-hidden="true">
+    {
+      initialTriptych.map((render, panelIndex) => (
+        <div
+          class={`hero-stage__panel hero-stage__panel--${panelIndex}`}
+          data-hero-panel={panelIndex}
+        >
+          <div class="render-layer is-active" data-layer="a">
+            <img
+              src={render.fullUrl}
+              alt={render.alt}
+              class={panelIndex % 2 === 0 ? 'ken-burns-in' : 'ken-burns-out'}
+              style={`object-position: ${render.objectPosition};`}
+              loading="eager"
+              fetchpriority={panelIndex === 1 ? 'high' : 'auto'}
+              decoding="async"
+            />
+          </div>
+          <div class="render-layer" data-layer="b">
+            <img
+              src={render.fullUrl}
+              alt=""
+              style={`object-position: ${render.objectPosition};`}
+              decoding="async"
+            />
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <!-- Scrim cinematográfico suave para contraste sin cajas ni bordes -->
+  <div class="scrim-cinematic" aria-hidden="true"></div>
+
+  <!-- Contenido editorial sintético y botones flotando directamente sobre el render -->
+  <div class="hero-stage__content">
+    <div class="hero-stage__copy">
+      <h1 class="display-heading hero-stage__title">
+        <span>{profile.heroHeadlineTop}</span>
+        <span class="hero-stage__title-accent">{profile.heroHeadlineBottom}</span>
+      </h1>
+
+      <p class="hero-stage__lead">
+        {profile.introSummary}
+      </p>
+
+      <div class="hero-stage__actions">
+        <a href="#proyectos" class="btn-float btn-float--primary">
+          <span>Explorar proyectos</span>
+          <svg class="icon-shift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+
+        <button
+          type="button"
+          class="btn-float btn-float--glass"
+          data-open-cinema-current
+          data-project-slug={initialProject.slug}
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <circle cx="9" cy="10" r="1.5" />
+            <path d="M21 15l-5-5-6 6-2-2-5 5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span data-hero-gallery-label>Mira más imágenes aquí</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra flotante inferior de cambio fluido de proyectos -->
+    <div class="hero-stage__dock">
+      <div class="hero-stage__dock-top">
+        <div class="hero-stage__active-caption">
+          <span class="hero-stage__active-kicker" data-hero-project-category>
+            {initialProject.category}
+          </span>
+          <p class="hero-stage__active-tagline" data-hero-project-tagline>
+            {initialProject.tagline}
+          </p>
+        </div>
+
+        <div class="hero-stage__arrows">
+          <button
+            type="button"
+            class="btn-float btn-float--icon"
+            aria-label="Proyecto anterior"
+            data-hero-prev
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="btn-float btn-float--icon"
+            aria-label="Pausar o reanudar transición automática"
+            aria-pressed="false"
+            data-hero-toggle-play
+          >
+            <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="5" width="4" height="14" rx="1" />
+              <rect x="14" y="5" width="4" height="14" rx="1" />
+            </svg>
+            <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5.5v13l11-6.5-11-6.5z" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="btn-float btn-float--icon"
+            aria-label="Siguiente proyecto"
+            data-hero-next
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div
+        class="hero-stage__switcher"
+        role="tablist"
+        aria-label="Seleccionar proyecto de portada"
+        data-hero-switcher
+      >
+        {
+          projects.map((project, index) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={index === 0 ? 'true' : 'false'}
+              class={`hero-tab ${index === 0 ? 'is-active' : ''}`}
+              data-hero-tab={index}
+              data-project-slug={project.slug}
+            >
+              <span class="hero-tab__top">
+                <span class="hero-tab__num">{project.indexLabel}</span>
+                <span class="hero-tab__name">{project.name}</span>
+              </span>
+              <span class="hero-tab__track" aria-hidden="true">
+                <span class="hero-tab__fill" data-hero-progress />
+              </span>
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero-stage {
+    position: relative;
+    width: 100%;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+    background: var(--surface-obsidian);
+  }
+
+  /* Tríptico full-bleed con panel central protagonista más amplio para vistas panorámicas */
+  .hero-stage__canvas {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 0.92fr 1.32fr 0.92fr;
+    gap: 0;
+    z-index: var(--z-base);
+  }
+
+  .hero-stage__panel {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .hero-stage__panel--1 .render-layer {
+    transition-delay: 0.1s;
+  }
+
+  .hero-stage__panel--2 .render-layer {
+    transition-delay: 0.2s;
+  }
+
+  .hero-stage__content {
+    position: relative;
+    z-index: var(--z-overlay);
+    width: 100%;
+    max-width: 100%;
+    min-height: 100svh;
+    padding: calc(var(--nav-height) + 1.5rem) var(--gutter) 1.75rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: clamp(1.5rem, 3.2vh, 2.75rem);
+  }
+
+  .hero-stage__copy {
+    max-width: 48rem;
+    min-width: 0;
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+  }
+
+  .hero-stage__title {
+    font-size: clamp(2.15rem, 5.4vw, 5.15rem);
+    line-height: 0.95;
+    display: flex;
+    flex-direction: column;
+    text-shadow: 0 12px 44px rgba(0, 0, 0, 0.65);
+    overflow-wrap: break-word;
+  }
+
+  .hero-stage__title-accent {
+    color: #ff57b0;
+    text-shadow: 0 12px 44px rgba(0, 0, 0, 0.72);
+  }
+
+  .hero-stage__lead {
+    max-width: 34rem;
+    font-size: clamp(0.92rem, 1.15vw, 1.05rem);
+    font-weight: 400;
+    line-height: 1.58;
+    color: var(--ink-secondary);
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.78);
+  }
+
+  .hero-stage__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 0.15rem;
+  }
+
+  /* Dock inferior flotante escalable para 8+ proyectos sin desborde */
+  .hero-stage__dock {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .hero-stage__dock-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .hero-stage__active-caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 1rem;
+    min-width: 0;
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.85);
+  }
+
+  .hero-stage__active-kicker {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #ff69b9;
+  }
+
+  .hero-stage__active-tagline {
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+  }
+
+  .hero-stage__switcher {
+    display: flex;
+    align-items: stretch;
+    gap: 0.55rem;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.15rem;
+  }
+
+  .hero-stage__switcher::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hero-tab {
+    flex: 1 0 auto;
+    min-width: 0;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.68rem 0.72rem;
+    border-radius: 0.9rem;
+    text-align: left;
+    background: rgba(10, 11, 16, 0.36);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    transition:
+      background-color 0.4s var(--ease-expo),
+      transform 0.4s var(--ease-expo);
+  }
+
+  .hero-tab:hover {
+    background: rgba(20, 21, 28, 0.58);
+    transform: translateY(-2px);
+  }
+
+  .hero-tab.is-active {
+    background: rgba(14, 15, 22, 0.72);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+
+  .hero-tab__top {
+    display: flex;
+    align-items: baseline;
+    gap: 0.42rem;
+    min-width: 0;
+  }
+
+  .hero-tab__num {
+    font-family: var(--font-display);
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--ink-subtle);
+    flex-shrink: 0;
+    transition: color 0.3s ease;
+  }
+
+  .hero-tab.is-active .hero-tab__num {
+    color: var(--brand-magenta);
+  }
+
+  .hero-tab__name {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    transition: color 0.3s ease;
+  }
+
+  .hero-tab.is-active .hero-tab__name {
+    color: var(--ink-primary);
+  }
+
+  .hero-tab__track {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 2px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.18);
+    overflow: hidden;
+  }
+
+  .hero-tab__fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--brand-magenta);
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+
+  .hero-tab.is-active .hero-tab__fill.is-running {
+    animation: progressFill var(--hero-duration, 6500ms) linear forwards;
+  }
+
+  .hero-tab.is-active .hero-tab__fill.is-paused {
+    animation-play-state: paused;
+  }
+
+  .hero-stage__arrows {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-shrink: 0;
+  }
+
+  [data-hero-toggle-play] .icon-play {
+    display: none;
+  }
+
+  [data-hero-toggle-play].is-paused .icon-pause {
+    display: none;
+  }
+
+  [data-hero-toggle-play].is-paused .icon-play {
+    display: block;
+  }
+
+  @media (max-height: 790px) and (min-width: 961px) {
+    .hero-stage__content {
+      padding-top: calc(var(--nav-height) + 0.75rem);
+      padding-bottom: 1.25rem;
+      gap: 1.25rem;
+    }
+
+    .hero-stage__copy {
+      gap: 0.7rem;
+    }
+
+    .hero-stage__title {
+      font-size: clamp(2.4rem, 4.6vw, 4.25rem);
+    }
+
+    .hero-tab {
+      padding: 0.6rem 0.78rem;
+      gap: 0.42rem;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .hero-stage__canvas {
+      grid-template-columns: 1fr;
+    }
+
+    .hero-stage__panel--0,
+    .hero-stage__panel--2 {
+      display: none;
+    }
+
+    .hero-stage__content {
+      padding: calc(var(--nav-height) + 1rem) var(--gutter) 1.35rem;
+      gap: 1.35rem;
+    }
+
+    .hero-stage__dock-top {
+      align-items: center;
+    }
+
+    .hero-tab {
+      flex: 0 0 auto;
+      min-width: 7.4rem;
+      max-width: 11.5rem;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .hero-stage__title {
+      font-size: clamp(2.15rem, 9.5vw, 3.1rem);
+    }
+
+    .hero-stage__lead {
+      font-size: 0.9rem;
+    }
+
+    .hero-stage__actions {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0.6rem;
+    }
+
+    .hero-stage__actions .btn-float {
+      width: 100%;
+    }
+
+    .hero-stage__active-tagline {
+      display: none;
+    }
+
+    .hero-tab {
+      padding: 0.62rem 0.75rem;
+      min-width: 6.8rem;
+    }
+  }
+</style>

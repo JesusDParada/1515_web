@@ -1,0 +1,48 @@
+/**
+ * Tokens de diseño oficial de 1515 Quince Quince Arquitectura & Construcción.
+ * Paleta muestreada directamente del brochure corporativo 2026 (#EC2A90).
+ */
+
+:root {
+  /* Paleta de marca */
+  --brand-magenta: #ec2a90;
+  --brand-magenta-bright: #ff3ea5;
+  --brand-magenta-deep: #b8196c;
+  --brand-magenta-glow: rgba(236, 42, 144, 0.38);
+
+  /* Superficies oscuras atmosféricas (cero bordes rígidos) */
+  --surface-obsidian: #070709;
+  --surface-charcoal: #0f1014;
+  --glass-dark: rgba(8, 9, 12, 0.44);
+  --glass-dark-strong: rgba(8, 9, 12, 0.68);
+  --glass-light: rgba(255, 255, 255, 0.11);
+  --glass-light-hover: rgba(255, 255, 255, 0.2);
+
+  /* Tipografía y contraste */
+  --ink-primary: #ffffff;
+  --ink-secondary: rgba(255, 255, 255, 0.82);
+  --ink-muted: rgba(255, 255, 255, 0.62);
+  --ink-subtle: rgba(255, 255, 255, 0.42);
+
+  /* Familias tipográficas */
+  --font-display: 'Barlow Condensed', 'Oswald', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  /* Curvas de animación fluidas */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-cinema: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Espaciado fluido */
+  --gutter: clamp(1rem, 3.8vw, 3.75rem);
+  --nav-height: 4.85rem;
+  --radius-pill: 999px;
+  --radius-soft: 1.25rem;
+
+  /* Capas z-index */
+  --z-base: 1;
+  --z-overlay: 10;
+  --z-controls: 25;
+  --z-nav: 50;
+  --z-modal: 100;
+}

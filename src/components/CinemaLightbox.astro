@@ -1,0 +1,420 @@
+---
+/**
+ * Visor Cinema Lightbox full-bleed sin bordes para explorar todos los renders
+ * de los 8 proyectos con filtros horizontales adaptativos, transiciones fluidas,
+ * tira de miniaturas y navegación por teclado o gestos táctiles.
+ */
+import type { Project } from '@domain/models/Project';
+
+interface Props {
+  projects: readonly Project[];
+}
+
+const { projects } = Astro.props;
+---
+
+<div
+  class="cinema-modal"
+  data-cinema-modal
+  role="dialog"
+  aria-modal="true"
+  aria-hidden="true"
+  aria-label="Galería inmersiva de proyectos recientes 1515"
+>
+  <!-- Fondo atmosférico desenfocado del render activo -->
+  <div class="cinema-modal__ambient" aria-hidden="true">
+    <img src="/renders/thumb/essen-11.webp" alt="" data-cinema-ambient />
+  </div>
+
+  <!-- Escenario principal de doble búfer -->
+  <div class="cinema-modal__stage" data-cinema-stage>
+    <div class="cinema-frame is-active" data-cinema-layer="a">
+      <img src="/renders/full/essen-11.webp" alt="" decoding="async" />
+    </div>
+    <div class="cinema-frame" data-cinema-layer="b">
+      <img src="/renders/full/essen-11.webp" alt="" decoding="async" />
+    </div>
+  </div>
+
+  <!-- Controles superiores en una sola fila con filtros deslizables sin desborde -->
+  <div class="cinema-modal__topbar">
+    <div class="cinema-modal__filters" role="tablist" aria-label="Filtrar imágenes por proyecto">
+      <button type="button" role="tab" aria-selected="true" class="cinema-filter is-active" data-cinema-filter="all">
+        Todos
+      </button>
+      {
+        projects.map((project) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected="false"
+            class="cinema-filter"
+            data-cinema-filter={project.slug}
+          >
+            {project.name}
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="cinema-modal__top-actions">
+      <button
+        type="button"
+        class="btn-float btn-float--icon"
+        aria-label="Reproducción automática"
+        aria-pressed="false"
+        data-cinema-autoplay
+      >
+        <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M8 5.5v13l11-6.5-11-6.5z" />
+        </svg>
+        <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor">
+          <rect x="6" y="5" width="4" height="14" rx="1" />
+          <rect x="14" y="5" width="4" height="14" rx="1" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="btn-float btn-float--icon"
+        aria-label="Cerrar galería"
+        data-cinema-close
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Flechas flotantes laterales sobre el render -->
+  <button
+    type="button"
+    class="btn-float btn-float--icon cinema-modal__nav cinema-modal__nav--prev"
+    aria-label="Imagen anterior"
+    data-cinema-prev
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M15 18l-6-6 6-6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+
+  <button
+    type="button"
+    class="btn-float btn-float--icon cinema-modal__nav cinema-modal__nav--next"
+    aria-label="Imagen siguiente"
+    data-cinema-next
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M9 18l6-6-6-6" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </button>
+
+  <!-- Dock inferior con ficha del render y cinta de miniaturas -->
+  <div class="cinema-modal__bottom">
+    <div class="cinema-modal__caption">
+      <span class="cinema-modal__zone" data-cinema-zone>Estudio</span>
+      <h3 class="display-heading cinema-modal__title" data-cinema-title>ESSEN</h3>
+      <p class="cinema-modal__subtitle" data-cinema-subtitle>Muro Emblema Retroiluminado</p>
+    </div>
+
+    <div class="cinema-modal__filmstrip" data-cinema-filmstrip aria-label="Miniaturas de imágenes"></div>
+  </div>
+</div>
+
+<style>
+  .cinema-modal {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    background: var(--surface-obsidian);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    overflow: hidden;
+    transition:
+      opacity 0.5s var(--ease-expo),
+      visibility 0s linear 0.5s;
+  }
+
+  .cinema-modal.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      opacity 0.5s var(--ease-expo),
+      visibility 0s linear 0s;
+  }
+
+  .cinema-modal__ambient {
+    position: absolute;
+    inset: -8%;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .cinema-modal__ambient img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(55px) brightness(0.32) saturate(1.25);
+    transform: scale(1.12);
+    transition: opacity 0.8s ease;
+  }
+
+  .cinema-modal__stage {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+  }
+
+  .cinema-frame {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(1.04);
+    transition:
+      opacity 0.72s var(--ease-cinema),
+      transform 0.9s var(--ease-expo);
+    will-change: opacity, transform;
+  }
+
+  .cinema-frame.is-entering-next {
+    opacity: 0;
+    transform: translate3d(4%, 0, 0) scale(1.03);
+    transition: none;
+  }
+
+  .cinema-frame.is-entering-prev {
+    opacity: 0;
+    transform: translate3d(-4%, 0, 0) scale(1.03);
+    transition: none;
+  }
+
+  .cinema-frame.is-active {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    z-index: 2;
+  }
+
+  .cinema-frame.is-leaving {
+    opacity: 0;
+    transform: scale(0.97);
+    z-index: 1;
+  }
+
+  .cinema-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .cinema-modal__topbar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    padding: 1rem var(--gutter);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    background: linear-gradient(180deg, rgba(7, 7, 9, 0.84) 0%, rgba(7, 7, 9, 0) 100%);
+  }
+
+  .cinema-modal__filters {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.42rem;
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .cinema-modal__filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cinema-filter {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 0.5rem 0.92rem;
+    border-radius: var(--radius-pill);
+    background: rgba(12, 13, 18, 0.56);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    font-size: 0.76rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--ink-secondary);
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease;
+  }
+
+  .cinema-filter:hover {
+    background: rgba(255, 255, 255, 0.18);
+    color: var(--ink-primary);
+  }
+
+  .cinema-filter.is-active {
+    background: var(--brand-magenta);
+    color: var(--ink-primary);
+  }
+
+  .cinema-modal__top-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  [data-cinema-autoplay] .icon-pause {
+    display: none;
+  }
+
+  [data-cinema-autoplay].is-playing .icon-play {
+    display: none;
+  }
+
+  [data-cinema-autoplay].is-playing .icon-pause {
+    display: block;
+  }
+
+  [data-cinema-autoplay].is-playing {
+    background: var(--brand-magenta);
+  }
+
+  .cinema-modal__nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    width: 3.2rem;
+    height: 3.2rem;
+  }
+
+  .cinema-modal__nav:hover {
+    transform: translateY(-50%) scale(1.08);
+  }
+
+  .cinema-modal__nav--prev {
+    left: var(--gutter);
+  }
+
+  .cinema-modal__nav--next {
+    right: var(--gutter);
+  }
+
+  .cinema-modal__bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    padding: 2rem var(--gutter) 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    background: linear-gradient(0deg, rgba(7, 7, 9, 0.92) 0%, rgba(7, 7, 9, 0) 100%);
+  }
+
+  .cinema-modal__caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 0.85rem;
+    min-width: 0;
+  }
+
+  .cinema-modal__zone {
+    padding: 0.25rem 0.68rem;
+    border-radius: var(--radius-pill);
+    background: var(--brand-magenta);
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .cinema-modal__title {
+    font-size: clamp(1.35rem, 2.6vw, 2.1rem);
+  }
+
+  .cinema-modal__subtitle {
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+  }
+
+  .cinema-modal__filmstrip {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    overflow-x: auto;
+    padding-bottom: 0.2rem;
+    scrollbar-width: none;
+  }
+
+  .cinema-modal__filmstrip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cinema-modal__filmstrip :global(.cinema-thumb) {
+    position: relative;
+    flex: 0 0 auto;
+    width: 3.35rem;
+    height: 4.35rem;
+    border-radius: 0.55rem;
+    overflow: hidden;
+    opacity: 0.48;
+    transform: scale(0.94);
+    transition:
+      opacity 0.35s ease,
+      transform 0.4s var(--ease-expo),
+      box-shadow 0.35s ease;
+  }
+
+  .cinema-modal__filmstrip :global(.cinema-thumb:hover) {
+    opacity: 0.85;
+  }
+
+  .cinema-modal__filmstrip :global(.cinema-thumb.is-active) {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 0 2px var(--brand-magenta);
+  }
+
+  .cinema-modal__filmstrip :global(.cinema-thumb img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (max-width: 720px) {
+    .cinema-modal__nav {
+      width: 2.6rem;
+      height: 2.6rem;
+    }
+
+    .cinema-modal__nav--prev {
+      left: 0.6rem;
+    }
+
+    .cinema-modal__nav--next {
+      right: 0.6rem;
+    }
+
+    .cinema-modal__filmstrip :global(.cinema-thumb) {
+      width: 2.85rem;
+      height: 3.7rem;
+    }
+  }
+</style>

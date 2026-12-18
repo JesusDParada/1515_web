@@ -1,0 +1,243 @@
+---
+/**
+ * Sección 05 — Cómo Trabajamos (Diagnóstico → Diseño → Ejecución).
+ * Tres bandas arquitectónicas full-bleed sin bordes con textos breves
+ * que dejan respirar los renders en escritorio y móvil.
+ */
+import type { CompanyProfile } from '@domain/models/CompanyProfile';
+import type { ProcessStage } from '@domain/models/ProcessStage';
+
+interface Props {
+  profile: CompanyProfile;
+  stages: readonly ProcessStage[];
+}
+
+const { profile, stages } = Astro.props;
+---
+
+<section id="proceso" class="process-wall section-seam-top section-seam-bottom">
+  <!-- Encabezado flotante limpio -->
+  <div class="process-wall__header">
+    <div class="process-wall__intro" data-reveal>
+      <span class="eyebrow-tag">
+        <span class="eyebrow-number">05</span>
+        <span>Proceso</span>
+      </span>
+      <h2 class="display-heading process-wall__title">
+        Diagnóstico <span class="process-wall__arrow">→</span> Diseño{' '}
+        <span class="process-wall__arrow">→</span> Ejecución
+      </h2>
+    </div>
+
+    <p class="process-wall__conclusion" data-reveal data-reveal-delay="1">
+      {profile.processConclusion}
+    </p>
+  </div>
+
+  <!-- 3 bandas verticales full-bleed sin bordes -->
+  <div class="process-wall__columns">
+    {
+      stages.map((stage, index) => (
+        <article class="process-band" data-reveal data-reveal-delay={String(index)}>
+          <div class="process-band__media" aria-hidden="true">
+            <img
+              src={stage.backdrop.fullUrl}
+              alt={stage.backdrop.alt}
+              style={`object-position: ${stage.backdrop.objectPosition};`}
+              loading="eager"
+              decoding="async"
+            />
+            <div class="process-band__scrim"></div>
+          </div>
+
+          <div class="process-band__content">
+            <span class="process-band__number">{stage.stepNumber}</span>
+
+            <div class="process-band__footer">
+              <span class="process-band__pill">{stage.title}</span>
+              <p class="process-band__summary">{stage.summary}</p>
+            </div>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .process-wall {
+    position: relative;
+    width: 100%;
+    min-height: 82svh;
+    background: var(--surface-obsidian);
+    overflow: hidden;
+  }
+
+  .process-wall__header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: var(--z-controls);
+    padding: 5rem var(--gutter) 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(7, 7, 9, 0.9) 0%, rgba(7, 7, 9, 0.35) 68%, rgba(7, 7, 9, 0) 100%);
+  }
+
+  .process-wall__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    min-width: 0;
+  }
+
+  .process-wall__title {
+    font-size: clamp(1.75rem, 4.1vw, 3.6rem);
+    overflow-wrap: break-word;
+  }
+
+  .process-wall__arrow {
+    color: var(--brand-magenta);
+  }
+
+  .process-wall__conclusion {
+    font-size: 0.94rem;
+    color: var(--ink-secondary);
+  }
+
+  .process-wall__columns {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    width: 100%;
+    min-height: 82svh;
+  }
+
+  .process-band {
+    position: relative;
+    min-height: 82svh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .process-band__media {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+
+  .process-band__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.74) saturate(0.95);
+    transform: scale(1.02);
+    transition:
+      transform 1.2s var(--ease-expo),
+      filter 0.8s ease;
+  }
+
+  .process-band:hover .process-band__media img {
+    transform: scale(1.08);
+    filter: brightness(0.92) saturate(1.06);
+  }
+
+  .process-band__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(7, 7, 9, 0.56) 0%,
+      rgba(7, 7, 9, 0.14) 44%,
+      rgba(7, 7, 9, 0.88) 100%
+    );
+  }
+
+  .process-band__content {
+    position: relative;
+    z-index: var(--z-overlay);
+    flex: 1;
+    padding: 12.5rem clamp(1.25rem, 2.8vw, 2.75rem) 2.75rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .process-band__number {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 5.5vw, 5rem);
+    font-weight: 700;
+    line-height: 0.85;
+    color: rgba(255, 255, 255, 0.24);
+    transition: color 0.45s ease;
+  }
+
+  .process-band:hover .process-band__number {
+    color: var(--brand-magenta);
+  }
+
+  .process-band__footer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+    transition: transform 0.6s var(--ease-expo);
+  }
+
+  .process-band:hover .process-band__footer {
+    transform: translateY(-5px);
+  }
+
+  .process-band__pill {
+    display: inline-block;
+    padding: 0.42rem 1.15rem;
+    border-radius: var(--radius-pill);
+    background: var(--brand-magenta);
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-primary);
+    box-shadow: 0 12px 30px -8px var(--brand-magenta-glow);
+  }
+
+  .process-band__summary {
+    max-width: 22rem;
+    font-size: 0.94rem;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+
+  @media (max-width: 960px) {
+    .process-wall {
+      min-height: auto;
+    }
+
+    .process-wall__header {
+      position: relative;
+      padding: 3.75rem var(--gutter) 1.75rem;
+      background: var(--surface-obsidian);
+    }
+
+    .process-wall__columns {
+      grid-template-columns: 1fr;
+      min-height: auto;
+    }
+
+    .process-band {
+      min-height: 46svh;
+    }
+
+    .process-band__content {
+      padding: 1.75rem var(--gutter) 2rem;
+    }
+  }
+</style>

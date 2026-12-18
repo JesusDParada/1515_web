@@ -1,0 +1,173 @@
+/**
+ * Coreografía de animaciones fluidas entre renders arquitectónicos.
+ * Aceleradas por GPU (transform, opacity, clip-path) y respetuosas de reduced-motion.
+ */
+
+@keyframes kenBurnsZoomIn {
+  0% {
+    transform: scale(1.01) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.1) translate3d(-1.2%, -1%, 0);
+  }
+}
+
+@keyframes kenBurnsZoomOut {
+  0% {
+    transform: scale(1.11) translate3d(1%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1.02) translate3d(-0.6%, 0.6%, 0);
+  }
+}
+
+@keyframes ambientFloatDrift {
+  0% {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.1) translate3d(-1%, -1.4%, 0);
+  }
+  100% {
+    transform: scale(1.04) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes progressFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes scrollCuePulse {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(8px);
+    opacity: 1;
+  }
+}
+
+/* Estados de revelado fluido al hacer scroll */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 0.65s var(--ease-expo),
+    transform 0.65s var(--ease-expo);
+  will-change: opacity, transform;
+}
+
+[data-reveal][data-reveal-delay='1'] {
+  transition-delay: 0.1s;
+}
+
+[data-reveal][data-reveal-delay='2'] {
+  transition-delay: 0.2s;
+}
+
+[data-reveal][data-reveal-delay='3'] {
+  transition-delay: 0.3s;
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Capas de transición cruzada con cortina fluida entre renders */
+.render-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  z-index: 1;
+  clip-path: inset(0 0 0 0);
+  transition:
+    opacity 1.15s var(--ease-cinema),
+    clip-path 1.15s var(--ease-expo),
+    visibility 0s linear 1.15s;
+  will-change: opacity, transform, clip-path;
+}
+
+.render-layer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.03);
+  will-change: transform;
+}
+
+.render-layer.is-leaving {
+  opacity: 1;
+  visibility: visible;
+  z-index: 2;
+  transition:
+    opacity 1.15s var(--ease-cinema),
+    visibility 0s linear 1.15s;
+}
+
+.render-layer.is-active {
+  opacity: 1;
+  visibility: visible;
+  z-index: 3;
+  clip-path: inset(0 0 0 0);
+  transition:
+    opacity 1.05s var(--ease-cinema),
+    clip-path 1.15s var(--ease-expo),
+    visibility 0s linear 0s;
+}
+
+.render-layer.is-entering-next {
+  opacity: 0;
+  visibility: visible;
+  z-index: 4;
+  clip-path: inset(0 0 0 100%);
+  transition: none !important;
+}
+
+.render-layer.is-entering-prev {
+  opacity: 0;
+  visibility: visible;
+  z-index: 4;
+  clip-path: inset(0 100% 0 0);
+  transition: none !important;
+}
+
+.render-layer.is-active img.ken-burns-in {
+  animation: kenBurnsZoomIn 11s ease-out forwards;
+}
+
+.render-layer.is-active img.ken-burns-out {
+  animation: kenBurnsZoomOut 11s ease-out forwards;
+}
+
+.ambient-drift {
+  animation: ambientFloatDrift 22s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .render-layer.is-active img.ken-burns-in,
+  .render-layer.is-active img.ken-burns-out,
+  .ambient-drift {
+    animation: none;
+    transform: scale(1);
+  }
+
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

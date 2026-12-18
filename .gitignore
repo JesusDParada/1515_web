@@ -1,0 +1,15 @@
+# Dependencias y artefactos de compilación
+node_modules/
+dist/
+.astro/
+
+# Entorno y sistema
+.env
+.env.*
+.DS_Store
+Thumbs.db
+
+# Imagenes y videos
+Renders_2/
+Renders_para_insta/
+BROCHURE_1515_2026.pdf

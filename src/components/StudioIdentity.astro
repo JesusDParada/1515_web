@@ -1,0 +1,305 @@
+---
+/**
+ * Secciones 01 Quiénes Somos & 02 Experiencia.
+ * Lienzo full-bleed de 2 renders en deriva suave con síntesis editorial concisa
+ * y métricas flotantes compactas adaptadas sin desborde a móvil.
+ */
+import type { CompanyProfile } from '@domain/models/CompanyProfile';
+import type { RenderAsset } from '@domain/models/RenderAsset';
+
+interface Props {
+  profile: CompanyProfile;
+  ambientRenders: readonly RenderAsset[];
+}
+
+const { profile, ambientRenders } = Astro.props;
+const leftRender = ambientRenders[0];
+const rightRender = ambientRenders[1] ?? ambientRenders[0];
+---
+
+<section
+  id="estudio"
+  class="studio-identity section-seam-top section-seam-bottom"
+  data-studio-identity
+>
+  <!-- Fondo continuo de renders full-bleed -->
+  <div class="studio-identity__canvas" aria-hidden="true">
+    <div class="studio-identity__pane">
+      <img
+        src={leftRender.fullUrl}
+        alt={leftRender.alt}
+        class="ambient-drift"
+        style={`object-position: ${leftRender.objectPosition};`}
+        loading="lazy"
+        decoding="async"
+        data-studio-bg-left
+      />
+    </div>
+    <div class="studio-identity__pane studio-identity__pane--right">
+      <img
+        src={rightRender.fullUrl}
+        alt={rightRender.alt}
+        class="ambient-drift"
+        style={`object-position: ${rightRender.objectPosition}; animation-delay: -7s;`}
+        loading="lazy"
+        decoding="async"
+        data-studio-bg-right
+      />
+    </div>
+    <div class="studio-identity__scrim"></div>
+  </div>
+
+  <!-- Contenido sintético flotando directamente sobre la arquitectura -->
+  <div class="studio-identity__inner">
+    <div class="studio-identity__grid">
+      <div class="studio-identity__story" data-reveal>
+        <span class="eyebrow-tag">
+          <span class="eyebrow-number">01</span>
+          <span>Quiénes somos</span>
+        </span>
+
+        <h2 class="display-heading studio-identity__heading">
+          {profile.spokenBrand}
+        </h2>
+
+        <div class="studio-identity__paragraphs">
+          {profile.aboutParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+
+        <p class="studio-identity__manifesto">
+          {profile.manifestoStatement}
+        </p>
+      </div>
+
+      <div class="studio-identity__experience" data-reveal data-reveal-delay="1">
+        <span class="eyebrow-tag">
+          <span class="eyebrow-number">02</span>
+          <span>Experiencia</span>
+        </span>
+
+        <h3 class="display-heading studio-identity__subhead">
+          {profile.experienceHeadline}
+        </h3>
+
+        <div class="studio-identity__paragraphs">
+          {profile.experienceParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+
+        <!-- Métricas compactas traslúcidas -->
+        <div class="studio-metrics" data-reveal data-reveal-delay="2">
+          {
+            profile.metrics.map((metric) => (
+              <div class="studio-metric">
+                <span class="studio-metric__value">
+                  <span class="studio-metric__prefix">{metric.prefix}</span>
+                  <span data-counter-target={metric.value}>0</span>
+                </span>
+                <span class="studio-metric__label">{metric.label}</span>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="studio-identity__cta">
+          <a href="#servicios" class="btn-float btn-float--glass">
+            <span>Ver servicios</span>
+            <svg class="icon-shift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .studio-identity {
+    position: relative;
+    width: 100%;
+    min-height: 84svh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background: var(--surface-obsidian);
+  }
+
+  .studio-identity__canvas {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    z-index: var(--z-base);
+  }
+
+  .studio-identity__pane {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .studio-identity__pane img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.6) contrast(1.06);
+  }
+
+  .studio-identity__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background:
+      linear-gradient(
+        100deg,
+        rgba(7, 7, 9, 0.84) 0%,
+        rgba(7, 7, 9, 0.56) 48%,
+        rgba(7, 7, 9, 0.76) 100%
+      ),
+      radial-gradient(circle at 75% 25%, rgba(236, 42, 144, 0.14) 0%, transparent 50%);
+  }
+
+  .studio-identity__inner {
+    position: relative;
+    z-index: var(--z-overlay);
+    width: 100%;
+    padding: clamp(4.5rem, 8vw, 7.5rem) var(--gutter);
+  }
+
+  .studio-identity__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2.5rem, 5vw, 5.5rem);
+    align-items: start;
+  }
+
+  .studio-identity__story,
+  .studio-identity__experience {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+    min-width: 0;
+  }
+
+  .studio-identity__heading {
+    font-size: clamp(2.35rem, 6vw, 5.2rem);
+    color: var(--ink-primary);
+  }
+
+  .studio-identity__subhead {
+    font-size: clamp(1.7rem, 3.4vw, 3rem);
+    line-height: 1.02;
+    color: var(--ink-primary);
+  }
+
+  .studio-identity__paragraphs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 34rem;
+    font-size: clamp(0.94rem, 1.1vw, 1.04rem);
+    line-height: 1.65;
+    color: var(--ink-secondary);
+  }
+
+  .studio-identity__manifesto {
+    margin-top: 0.25rem;
+    padding-left: 1.1rem;
+    font-family: var(--font-display);
+    font-size: clamp(1.35rem, 2.2vw, 1.95rem);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+    color: var(--brand-magenta-bright);
+    box-shadow: inset 3px 0 0 var(--brand-magenta);
+  }
+
+  .studio-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.35rem;
+    width: 100%;
+  }
+
+  .studio-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+    padding: 1.15rem 1rem;
+    border-radius: var(--radius-soft);
+    background: rgba(10, 11, 16, 0.44);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition:
+      transform 0.45s var(--ease-expo),
+      background-color 0.4s ease;
+  }
+
+  .studio-metric:hover {
+    transform: translateY(-3px);
+    background: rgba(236, 42, 144, 0.14);
+  }
+
+  .studio-metric__value {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 3.8vw, 3.25rem);
+    font-weight: 700;
+    line-height: 0.95;
+    color: var(--ink-primary);
+  }
+
+  .studio-metric__prefix {
+    color: var(--brand-magenta);
+  }
+
+  .studio-metric__label {
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--ink-secondary);
+  }
+
+  .studio-identity__cta {
+    padding-top: 0.25rem;
+  }
+
+  @media (max-width: 980px) {
+    .studio-identity {
+      min-height: auto;
+    }
+
+    .studio-identity__canvas {
+      grid-template-columns: 1fr;
+    }
+
+    .studio-identity__pane--right {
+      display: none;
+    }
+
+    .studio-identity__grid {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .studio-metrics {
+      gap: 0.5rem;
+    }
+
+    .studio-metric {
+      padding: 0.9rem 0.6rem;
+    }
+
+    .studio-metric__value {
+      font-size: clamp(1.7rem, 7vw, 2.2rem);
+    }
+
+    .studio-metric__label {
+      font-size: 0.72rem;
+    }
+  }
+</style>

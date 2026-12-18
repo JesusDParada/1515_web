@@ -1,0 +1,409 @@
+---
+/**
+ * Sección 03 — Nuestros Servicios sobre fondo arquitectónico vivo.
+ * Al interactuar con cada servicio, ambos paneles full-bleed transicionan
+ * fluidamente con cross-fade hacia renders reales del portafolio.
+ */
+import type { CompanyProfile } from '@domain/models/CompanyProfile';
+import type { ServiceItem } from '@domain/models/ServiceItem';
+
+interface Props {
+  profile: CompanyProfile;
+  services: readonly ServiceItem[];
+}
+
+const { profile, services } = Astro.props;
+const initialService = services[0];
+---
+
+<section
+  id="servicios"
+  class="services-stage section-seam-top section-seam-bottom"
+  data-services-stage
+>
+  <!-- Fondo díptico full-bleed con doble búfer -->
+  <div class="services-stage__canvas" aria-hidden="true">
+    <div class="services-stage__pane" data-service-pane="0">
+      <div class="render-layer is-active" data-layer="a">
+        <img
+          src={initialService.backdrop.fullUrl}
+          alt={initialService.backdrop.alt}
+          class="ken-burns-in"
+          style={`object-position: ${initialService.backdrop.objectPosition};`}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <div class="render-layer" data-layer="b">
+        <img
+          src={initialService.backdrop.fullUrl}
+          alt=""
+          style={`object-position: ${initialService.backdrop.objectPosition};`}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </div>
+
+    <div class="services-stage__pane services-stage__pane--secondary" data-service-pane="1">
+      <div class="render-layer is-active" data-layer="a">
+        <img
+          src={initialService.secondaryBackdrop.fullUrl}
+          alt={initialService.secondaryBackdrop.alt}
+          class="ken-burns-out"
+          style={`object-position: ${initialService.secondaryBackdrop.objectPosition};`}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+      <div class="render-layer" data-layer="b">
+        <img
+          src={initialService.secondaryBackdrop.fullUrl}
+          alt=""
+          style={`object-position: ${initialService.secondaryBackdrop.objectPosition};`}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    </div>
+
+    <div class="services-stage__scrim"></div>
+  </div>
+
+  <!-- Contenido y selector compacto flotando sobre los renders -->
+  <div class="services-stage__inner">
+    <div class="services-stage__left" data-reveal>
+      <span class="eyebrow-tag">
+        <span class="eyebrow-number">03</span>
+        <span>Servicios</span>
+      </span>
+
+      <h2 class="display-heading services-stage__title">
+        Soluciones integrales
+      </h2>
+
+      <p class="services-stage__lead">{profile.servicesLead}</p>
+
+      <!-- Detalle dinámico del servicio seleccionado -->
+      <div class="service-spotlight" data-service-spotlight>
+        <div class="service-spotlight__header">
+          <span class="service-spotlight__num" data-service-active-num>
+            {initialService.number}.
+          </span>
+          <h3 class="display-heading service-spotlight__name" data-service-active-title>
+            {initialService.title}
+          </h3>
+        </div>
+
+        <p class="service-spotlight__desc" data-service-active-desc>
+          {initialService.description}
+        </p>
+
+        <div class="service-spotlight__chips" data-service-active-chips>
+          {
+            initialService.deliverables.map((item) => (
+              <span class="service-spotlight__chip">{item}</span>
+            ))
+          }
+        </div>
+
+        <div class="service-spotlight__actions">
+          <a
+            href={profile.buildWhatsAppUrl(
+              `Hola 1515, me interesa solicitar información sobre ${initialService.title}.`
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-float btn-float--primary"
+            data-service-whatsapp-link
+          >
+            <span>Consultar servicio</span>
+            <svg class="icon-shift" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Botones flotantes limpios de las 6 líneas de servicio -->
+    <div class="services-stage__list" role="tablist" aria-label="Servicios de 1515 Arquitectura" data-reveal data-reveal-delay="1">
+      {
+        services.map((service, index) => (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={index === 0 ? 'true' : 'false'}
+            class={`service-pill ${index === 0 ? 'is-active' : ''}`}
+            data-service-trigger={index}
+          >
+            <span class="service-pill__num">{service.number}</span>
+            <span class="service-pill__title">{service.title}</span>
+            <span class="service-pill__arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .services-stage {
+    position: relative;
+    width: 100%;
+    min-height: 88svh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    background: var(--surface-obsidian);
+  }
+
+  .services-stage__canvas {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 0;
+    z-index: var(--z-base);
+  }
+
+  .services-stage__pane {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .services-stage__pane--secondary .render-layer {
+    transition-delay: 0.14s;
+  }
+
+  .services-stage__scrim {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background:
+      linear-gradient(
+        105deg,
+        rgba(7, 7, 9, 0.86) 0%,
+        rgba(7, 7, 9, 0.5) 52%,
+        rgba(7, 7, 9, 0.7) 100%
+      ),
+      radial-gradient(circle at 22% 72%, rgba(236, 42, 144, 0.14) 0%, transparent 52%);
+  }
+
+  .services-stage__inner {
+    position: relative;
+    z-index: var(--z-overlay);
+    width: 100%;
+    padding: clamp(4.5rem, 8vw, 7.5rem) var(--gutter);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: center;
+  }
+
+  .services-stage__left {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .services-stage__title {
+    font-size: clamp(2.2rem, 5vw, 4.4rem);
+  }
+
+  .services-stage__lead {
+    font-size: 0.94rem;
+    font-weight: 500;
+    color: var(--brand-magenta-bright);
+  }
+
+  .service-spotlight {
+    margin-top: 0.35rem;
+    padding: clamp(1.25rem, 2.5vw, 1.75rem);
+    border-radius: var(--radius-soft);
+    background: rgba(9, 10, 15, 0.52);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-width: 0;
+  }
+
+  .service-spotlight__header {
+    display: flex;
+    align-items: baseline;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  .service-spotlight__num {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 2.8vw, 2.1rem);
+    font-weight: 700;
+    color: var(--brand-magenta);
+    flex-shrink: 0;
+  }
+
+  .service-spotlight__name {
+    font-size: clamp(1.35rem, 2.4vw, 2.15rem);
+    line-height: 1.04;
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+
+  .service-spotlight__desc {
+    font-size: 0.93rem;
+    line-height: 1.6;
+    color: var(--ink-secondary);
+  }
+
+  .service-spotlight__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+
+  .service-spotlight__chips :global(.service-spotlight__chip) {
+    padding: 0.38rem 0.8rem;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.13);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--ink-primary);
+  }
+
+  .service-spotlight__actions {
+    padding-top: 0.2rem;
+  }
+
+  .services-stage__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .service-pill {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    width: 100%;
+    min-width: 0;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-soft);
+    text-align: left;
+    background: rgba(10, 11, 16, 0.38);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    transition:
+      background-color 0.4s var(--ease-expo),
+      transform 0.4s var(--ease-expo),
+      box-shadow 0.4s var(--ease-expo);
+  }
+
+  .service-pill:hover {
+    background: rgba(255, 255, 255, 0.12);
+    transform: translateX(6px);
+  }
+
+  .service-pill.is-active {
+    background: linear-gradient(95deg, rgba(236, 42, 144, 0.32) 0%, rgba(12, 13, 19, 0.68) 100%);
+    transform: translateX(8px);
+    box-shadow: inset 3px 0 0 var(--brand-magenta);
+  }
+
+  .service-pill__num {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--ink-subtle);
+    min-width: 1.85rem;
+    flex-shrink: 0;
+    transition: color 0.3s ease;
+  }
+
+  .service-pill.is-active .service-pill__num,
+  .service-pill:hover .service-pill__num {
+    color: var(--brand-magenta-bright);
+  }
+
+  .service-pill__title {
+    flex: 1;
+    min-width: 0;
+    font-size: 0.96rem;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--ink-primary);
+  }
+
+  .service-pill__arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    flex-shrink: 0;
+    transition:
+      background-color 0.35s ease,
+      transform 0.35s var(--ease-expo);
+  }
+
+  .service-pill__arrow svg {
+    width: 0.95rem;
+    height: 0.95rem;
+  }
+
+  .service-pill.is-active .service-pill__arrow {
+    background: var(--brand-magenta);
+    transform: translateX(2px);
+  }
+
+  @media (max-width: 1024px) {
+    .services-stage {
+      min-height: auto;
+    }
+
+    .services-stage__canvas {
+      grid-template-columns: 1fr;
+    }
+
+    .services-stage__pane--secondary {
+      display: none;
+    }
+
+    .services-stage__inner {
+      grid-template-columns: 1fr;
+    }
+
+    .service-pill:hover,
+    .service-pill.is-active {
+      transform: none;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .service-pill {
+      padding: 0.85rem 1rem;
+      gap: 0.75rem;
+    }
+
+    .service-pill__title {
+      font-size: 0.9rem;
+    }
+
+    .service-spotlight__actions .btn-float {
+      width: 100%;
+    }
+  }
+</style>
