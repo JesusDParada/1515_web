@@ -126,6 +126,7 @@ $mp.Close()
 class RenderAssetOptimizer {
   /**
    * @param {{
+   *   sourceRoot: string;
    *   projectRoot: string;
    *   outputFullDir: string;
    *   outputThumbDir: string;
@@ -133,6 +134,7 @@ class RenderAssetOptimizer {
    * }} config
    */
   constructor(config) {
+    this.sourceRoot = config.sourceRoot;
     this.projectRoot = config.projectRoot;
     this.outputFullDir = config.outputFullDir;
     this.outputThumbDir = config.outputThumbDir;
@@ -159,8 +161,8 @@ class RenderAssetOptimizer {
    * @returns {Promise<RenderConversionJob[]>}
    */
   async buildCuratedJobs(tempVideoDir) {
-    const r1 = path.join(this.projectRoot, 'Renders para insta');
-    const r2 = path.join(this.projectRoot, 'Renders 2');
+    const r1 = path.join(this.sourceRoot, 'Renders para insta');
+    const r2 = path.join(this.sourceRoot, 'Renders 2');
 
     /** @type {Array<{ dir: string; file: string; slug: string; project: string }>} */
     const curatedSpecs = [
@@ -384,7 +386,9 @@ class RenderAssetOptimizer {
 }
 
 const projectRoot = process.cwd();
+const sourceRoot = path.resolve(projectRoot, '..', '..');
 const optimizer = new RenderAssetOptimizer({
+  sourceRoot,
   projectRoot,
   outputFullDir: path.join(projectRoot, 'public', 'renders', 'full'),
   outputThumbDir: path.join(projectRoot, 'public', 'renders', 'thumb'),

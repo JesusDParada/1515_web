@@ -1,22 +1,22 @@
 {
-  "name": "1515-arquitectura-landing",
+  "name": "1515-arquitectura-monorepo",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Landing page arquitectónica inmersiva para 1515 Quince Quince Arquitectura & Construcción",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
-    "preview": "astro preview",
-    "check": "astro check",
-    "optimize:renders": "node scripts/optimize-renders.mjs"
-  },
-  "dependencies": {
-    "astro": "^5.7.10",
-    "sharp": "^0.34.1"
+    "dev:landing": "npm run dev -w @1515/landing",
+    "build:landing": "npm run build -w @1515/landing",
+    "check:landing": "npm run check -w @1515/landing",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "npm run typecheck -w @1515/domain"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.4",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
   }
 }

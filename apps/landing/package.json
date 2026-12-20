@@ -1,0 +1,22 @@
+{
+  "name": "@1515/landing",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Landing page arquitectónica inmersiva para 1515 Quince Quince Arquitectura & Construcción",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "optimize:renders": "node scripts/optimize-renders.mjs"
+  },
+  "dependencies": {
+    "astro": "^5.7.10",
+    "sharp": "^0.34.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.8.3"
+  }
+}

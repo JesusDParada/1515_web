@@ -1,7 +1,20 @@
 # Dependencias y artefactos de compilación
 node_modules/
 dist/
+**/dist/
 .astro/
+**/.astro/
+.next/
+**/.next/
+out/
+**/out/
+.open-next/
+**/.open-next/
+
+# Pruebas y cobertura
+coverage/
+playwright-report/
+test-results/
 
 # Entorno y sistema
 .env
