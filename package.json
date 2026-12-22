@@ -13,9 +13,10 @@
     "check:landing": "npm run check -w @1515/landing",
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "npm run typecheck -w @1515/domain"
+    "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "devDependencies": {
+    "@types/node": "^26.6.12",
     "typescript": "^5.8.3",
     "vitest": "^3.2.4"
   }
