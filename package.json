@@ -11,11 +11,15 @@
     "dev:landing": "npm run dev -w @1515/landing",
     "build:landing": "npm run build -w @1515/landing",
     "check:landing": "npm run check -w @1515/landing",
+    "dev:clientes": "npm run dev -w @1515/clientes",
+    "build:clientes": "npm run build -w @1515/clientes",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@types/node": "^26.6.12",
     "typescript": "^5.8.3",
     "vitest": "^3.2.4"

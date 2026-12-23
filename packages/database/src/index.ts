@@ -28,6 +28,7 @@ export type {
   SupabaseClientLike,
   SupabaseQueryBuilderLike,
 } from './repositories/SupabaseClientLike';
+export { SupabaseActorRepository } from './repositories/SupabaseActorRepository';
 export { SupabaseProjectRepository } from './repositories/SupabaseProjectRepository';
 export { SupabaseSiteReportRepository } from './repositories/SupabaseSiteReportRepository';
 

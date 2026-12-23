@@ -1,0 +1,33 @@
+:root {
+  --brand-magenta: #ec2a90;
+  --brand-magenta-bright: #ff3ea5;
+  --brand-magenta-deep: #b8196c;
+  --brand-magenta-glow: rgba(236, 42, 144, 0.34);
+
+  --surface-obsidian: #070709;
+  --surface-charcoal: #0f1014;
+  --surface-elevated: #15171d;
+  --glass-surface: rgba(18, 20, 26, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-border-strong: rgba(255, 255, 255, 0.2);
+
+  --ink-primary: #ffffff;
+  --ink-secondary: rgba(255, 255, 255, 0.82);
+  --ink-muted: rgba(255, 255, 255, 0.62);
+  --ink-subtle: rgba(255, 255, 255, 0.44);
+
+  --font-display: 'Barlow Condensed', 'Oswald', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  --radius-pill: 999px;
+  --radius-card: 1.15rem;
+  --radius-inner: 0.75rem;
+  --gutter: clamp(1rem, 3.5vw, 2.75rem);
+  --max-content: 1200px;
+
+  --status-design: #60a5fa;
+  --status-construction: #ec2a90;
+  --status-paused: #f59e0b;
+  --status-completed: #22c55e;
+  --status-cancelled: #ef4444;
+}
