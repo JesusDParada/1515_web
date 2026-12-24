@@ -1,0 +1,27 @@
+{
+  "name": "@1515/colaboradores",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3003",
+    "build": "next build",
+    "start": "next start -p 3003",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@1515/domain": "0.1.0",
+    "@1515/database": "0.1.0",
+    "@1515/drive": "0.1.0",
+    "@1515/ui": "0.1.0",
+    "@supabase/ssr": "0.12.7",
+    "next": "^15.5.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@opennextjs/cloudflare": "^1.21.2",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0"
+  }
+}

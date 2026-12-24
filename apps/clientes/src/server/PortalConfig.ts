@@ -14,7 +14,7 @@ export interface DriveRuntimeConfig {
 
 export interface SupabaseRuntimeConfig {
   readonly url: string;
-  readonly anonKey: string;
+  readonly publishableKey: string;
 }
 
 export function isFixtureModeEnabled(): boolean {
@@ -32,10 +32,18 @@ function readRequiredEnv(name: string): string {
 }
 
 export function readSupabaseConfig(): SupabaseRuntimeConfig {
-  return {
-    url: readRequiredEnv('NEXT_PUBLIC_SUPABASE_URL'),
-    anonKey: readRequiredEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY'),
-  };
+  const url = readRequiredEnv('NEXT_PUBLIC_SUPABASE_URL');
+  const publishableKey =
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
+    '';
+
+  if (!publishableKey) {
+    throw new Error(
+      'Missing required environment variable: NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY (or legacy NEXT_PUBLIC_SUPABASE_ANON_KEY)'
+    );
+  }
+  return { url, publishableKey };
 }
 
 export function readDriveConfig(): DriveRuntimeConfig {

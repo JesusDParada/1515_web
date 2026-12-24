@@ -6,7 +6,7 @@ export async function createSupabaseServerClient() {
   const config = readSupabaseConfig();
   const cookieStore = await cookies();
 
-  return createServerClient(config.url, config.anonKey, {
+  return createServerClient(config.url, config.publishableKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();

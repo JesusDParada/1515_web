@@ -20,6 +20,7 @@ export {
   ContractorSubmission,
   type ActiveReviewDecision,
   type CreateContractorSubmissionProps,
+  type RehydrateContractorSubmissionProps,
   type ReviewDecision,
   type ReviewInput,
   type ReviewSlot,

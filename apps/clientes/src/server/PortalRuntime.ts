@@ -79,7 +79,13 @@ export async function createPortalRuntime(): Promise<PortalRuntime> {
         return undefined;
       }
       const email = data.user.email ?? '';
-      return { actor, displayName: email, email };
+      const profileResult = await supabase
+        .from('profiles')
+        .select('full_name')
+        .eq('id', data.user.id)
+        .maybeSingle();
+      const profileName = (profileResult.data as { full_name?: string } | null)?.full_name?.trim();
+      return { actor, displayName: profileName || email, email };
     },
     portalController: new ClientPortalController(service),
     thumbnailController: new ThumbnailProxyController(service, buildDriveClient()),

@@ -49,4 +49,8 @@ export class ActorContext {
   public isAssignedToProject(projectId: string): boolean {
     return this.assignedProjects.has(projectId);
   }
+
+  public getAssignedProjectIds(): readonly string[] {
+    return Object.freeze([...this.assignedProjects]);
+  }
 }

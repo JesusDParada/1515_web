@@ -52,7 +52,7 @@ export interface CreateContractorSubmissionProps {
   readonly documentId: string;
 }
 
-interface ContractorSubmissionState extends CreateContractorSubmissionProps {
+export interface RehydrateContractorSubmissionProps extends CreateContractorSubmissionProps {
   readonly status: SubmissionStatus;
   readonly residentReview: ReviewSlot;
   readonly accountantReview: ReviewSlot;
@@ -61,6 +61,8 @@ interface ContractorSubmissionState extends CreateContractorSubmissionProps {
   readonly paidAt?: Date;
   readonly paymentReceiptDocumentId?: string;
 }
+
+interface ContractorSubmissionState extends RehydrateContractorSubmissionProps {}
 
 const PENDING_REVIEW: ReviewSlot = Object.freeze({ decision: 'pending' });
 const REVIEWABLE_STATUSES: ReadonlySet<SubmissionStatus> = new Set([
@@ -143,6 +145,17 @@ export class ContractorSubmission {
       accountantReview: PENDING_REVIEW,
       feedbackHistory: [],
     });
+  }
+
+  public static rehydrate(props: RehydrateContractorSubmissionProps): ContractorSubmission {
+    if (props.status === 'paid') {
+      assertNonEmpty(props.paymentReceiptDocumentId ?? '', 'Payment receipt document id');
+      assertNonEmpty(props.paidBy ?? '', 'Payer id');
+      if (!props.paidAt) {
+        throw new ValidationError('Payment date is required for paid submissions.');
+      }
+    }
+    return new ContractorSubmission(props);
   }
 
   public recordResidentReview(actor: ActorContext, input: ReviewInput): ContractorSubmission {
